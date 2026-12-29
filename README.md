@@ -7,9 +7,11 @@ Reproducible Windows 10 virtual machine for malware analysis: a small set of ess
 > [!WARNING]
 > For virtual machines only. `prepare.ps1` turns off protection and updates, and has no undo. Take a snapshot first, and do not run any sample before the network is isolated.
 
+<p align="center"><img src="docs/images/preview.png" alt="Isolation test inside Windows: every check passed, result ISOLATED" width="640"></p>
+
 ## Features
 - **One command:** `setup.ps1` runs every step inside Windows, continues by itself after each restart, and resumes where it stopped.
-- **Checked downloads:** tools come from their official sources and are checked by SHA-256, or by a required Microsoft signature where no hash is published. FakeNet-NG, Resource Hacker and the Npcap installer publish neither.
+- **Checked downloads:** tools come from their official sources and are checked by SHA-256, or by a required Microsoft signature where no hash is published. FakeNet-NG, Resource Hacker and the Npcap installer are not covered by either check.
 - **Incremental installs:** three levels. Running it again downloads only what is missing.
 - **Quiet system:** Defender and updates off; OneDrive, Copilot, Edge and bundled apps removed. Less noise in network and process logs.
 - **Changing identity:** vendor, model, serial numbers and MAC address are set from the host, and folder names and some program names inside Windows are random.

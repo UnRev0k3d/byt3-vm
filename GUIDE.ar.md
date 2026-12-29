@@ -27,7 +27,7 @@ flowchart LR
 
 </div>
 
-سكربتات `host/` مكتوبة للينكس. على نظام آخر يعمل ما داخل الآلتين كما هو، وتضبط الشبكة من نافذة VirtualBox.
+سكربتات `host/`‎ مكتوبة للينكس. على نظام آخر يعمل ما داخل الآلتين كما هو، وتضبط الشبكة من نافذة VirtualBox.
 
 ## 1. ديبيان
 1. **نزّل النسخة الصحيحة.** من [مجلد التنزيل الرسمي](https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/) خذ الملف الذي اسمه `debian-13.x.x-amd64-netinst.iso`، وليس `edu` ولا `mac`.
@@ -71,15 +71,15 @@ Set-ExecutionPolicy -Scope Process Bypass -Force
 |---|---|
 | `prepare.ps1` | إيقاف التحديثات وDefender، وإزالة OneDrive وCopilot والتطبيقات الزائدة، وتقليل التتبع |
 | `install.ps1` | تنزيل الأدوات الناقصة فقط من مصادرها، والتحقق من كل ملف |
-| `replace-edge.ps1` | إزالة Edge، والمتصفح يصبح Helium. لتركه: `-KeepEdge` |
+| `replace-edge.ps1` | إزالة Edge، والمتصفح يصبح Helium. لتركه: ‎`-KeepEdge` |
 | `setup-shell.ps1` | قائمة الزر الأيمن، والاختصارات مرتبة في مجلدات، ودليل الأدوات |
-| `hide-vm.ps1` | إخفاء آثار الآلة الافتراضية. لتركه: `-NoHide` |
-| `watch.ps1` | تركيب مراقب ينبهك إن عاد شيء للعمل. لتركه: `-NoWatch` |
+| `hide-vm.ps1` | إخفاء آثار الآلة الافتراضية. لتركه: ‎`-NoHide` |
+| `watch.ps1` | تركيب مراقب ينبهك إن عاد شيء للعمل. لتركه: ‎`-NoWatch` |
 | `verify.ps1` | الفحص الأخير بعد 7 دقائق من الإقلاع، لأن ويندوز يعيد بعض الأشياء متأخراً |
 
 </div>
 
-إن توقفت خطوة فاقرأ السبب وأصلحه، ثم شغّل `.\setup.ps1` مرة أخرى: يكمل من المكان نفسه.
+إن توقفت خطوة فاقرأ السبب وأصلحه، ثم شغّل ‎`.\setup.ps1` مرة أخرى: يكمل من المكان نفسه.
 
 **ما يبقى عليك:** افتح `report.md` على سطح المكتب واقرأ Needs attention. تجد فيه:
 - أداة **Npcap**: ينزل وحده، لكن نسخته المجانية لا تُثبَّت دون نافذة. بدونه لا يسجل Wireshark شيئاً.
@@ -101,8 +101,8 @@ Set-ExecutionPolicy -Scope Process Bypass -Force
 
 | الحالة | الأمر | المتوقع |
 |---|---|---|
-| ديبيان تعمل و`lab` متوقف | `.\test-isolation.ps1 -NoServer` | لا يرد أي عنوان إطلاقاً، وهذا هو الاختبار الأقوى |
-| بعد `sudo lab start` | `.\test-isolation.ps1` | يرد الإنترنت المزيف وحده |
+| ديبيان تعمل و`lab` متوقف | ‎`.\test-isolation.ps1 -NoServer` | لا يرد أي عنوان إطلاقاً، وهذا هو الاختبار الأقوى |
+| بعد `sudo lab start` | ‎`.\test-isolation.ps1` | يرد الإنترنت المزيف وحده |
 
 </div>
 
@@ -113,13 +113,13 @@ Set-ExecutionPolicy -Scope Process Bypass -Force
 
 ## 5. الـ snapshot النظيفة
 1. تأكد أن الأدوات تفتح، وأن `report.md` بلا أخطاء.
-2. احذف المثبّتات وبقايا التجهيز: `.\verify.ps1 -Cleanup`
+2. احذف المثبّتات وبقايا التجهيز: ‎`.\verify.ps1 -Cleanup`
 3. أطفئ الآلتين، ثم خذ snapshot لكل منهما باسم مثل `clean`.
 4. احذف الـ snapshots الأقدم لتوفير المساحة.
 
 ## 6. كل جلسة تحليل
 1. ارجع إلى `clean`، وانقل العينة داخل ملف مضغوط بكلمة سر.
-2. `./host/isolation.sh check WINDOWS_VM DEBIAN_VM`
+2. ‎`./host/isolation.sh check WINDOWS_VM DEBIAN_VM`
 3. في ديبيان: `sudo lab start sample1`
 4. حلل الملف ساكناً واكتب فرضيتك، ثم شغّل Process Monitor وRegshot وWireshark، ثم العينة.
 5. في ديبيان: `sudo lab stop`. الحزم في `~/captures`.
