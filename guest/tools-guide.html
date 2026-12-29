@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دليل أدوات معمل تحليل المالوير</title>
+<style>
+  body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; max-width: 900px; margin: 0 auto; padding: 24px; line-height: 1.8; color: #1c1c1c; background: #fafafa; }
+  h1 { margin-top: 0; }
+  h2 { border-bottom: 2px solid #c7c7c7; padding-bottom: 4px; margin-top: 32px; }
+  h3 { margin-bottom: 4px; }
+  code, kbd, .ltr { direction: ltr; unicode-bidi: isolate; font-family: Consolas, "Courier New", monospace; background: #ececec; border-radius: 4px; padding: 1px 6px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: right; vertical-align: top; }
+  th { background: #eee; }
+  .warn { border-right: 5px solid #b00020; background: #fdecee; padding: 10px 16px; }
+  .note { border-right: 5px solid #1b5e9e; background: #e9f2fb; padding: 10px 16px; }
+  ul, ol { padding-right: 24px; }
+</style>
+</head>
+<body>
+
+<h1>دليل أدوات المعمل</h1>
+
+<div class="warn">
+<b>قبل أي حاجة:</b> العينات تتشغل <b>جوه الـ VM المعزولة بس</b>، و<b>بعد ما تاخد Snapshot</b>. من غير Shared Folders ولا Clipboard مشترك ولا إنترنت حقيقي وقت التشغيل. بعد ما تخلص رجّع الـ Snapshot.
+<br>خد بالك: <span class="ltr">x64dbg</span> و <span class="ltr">x32dbg</span> بيحمّلوا العينة كعملية حقيقية، يعني دول تحليل ديناميكي مش static.
+</div>
+
+<h2>المستويات</h2>
+<table><tr><th>المستوى</th><th>بتتعلم فيه</th><th>الأدوات</th></tr>
+<tr><td>basic</td><td>تحليل ساكن وديناميكي أساسي</td><td class="ltr">PEStudio, PE-bear, Detect It Easy, FLOSS, Strings, Process Monitor, Process Explorer, Regshot, Autoruns, Wireshark, FakeNet-NG, ImHex, Resource Hacker</td></tr>
+<tr><td>intermediate</td><td>تحليل ساكن متقدم: قراءة الكود</td><td class="ltr">+ Ghidra, Binary Ninja, capa, Python</td></tr>
+<tr><td>advanced</td><td>تحليل ديناميكي متقدم: الـ debugging</td><td class="ltr">+ x64dbg, dnSpyEx, System Informer</td></tr></table>
+<p>لو أداة من دول مش عندك، يبقى المستوى بتاعها لسه متثبتش.</p>
+<h2>تفتح الأدوات إزاي</h2>
+<ul>
+  <li><b>كليك يمين</b> على ملف <span class="ltr">.exe / .dll / .sys / .scr</span> ثم <span class="ltr">Open in</span> واختار الأداة.</li>
+  <li>فولدر <span class="ltr">Tools</span> على الديسكتوب، متقسم بنفس الأقسام اللي تحت.</li>
+  <li>من أي <span class="ltr">cmd</span> أو <span class="ltr">PowerShell</span>: <code>floss</code> <code>capa</code> <code>diec</code> <code>strings</code> <code>7z</code> <code>python</code> <code>tshark</code> <code>autorunsc</code> <code>fakenet</code> <code>ghidra</code>. لو الأمر مش متعرف، اعمل Sign out وادخل تاني.</li>
+  <li>الأدوات نفسها في <span class="ltr">&lt;فولدر الأدوات&gt;\&lt;القسم&gt;\&lt;الأداة&gt;</span>.</li>
+  <li>لو أداة مش ظاهرة في القائمة يبقى لسه متسطبتش. سطّبها وشغّل <span class="ltr">setup-shell.ps1</span> تاني.</li>
+</ul>
+
+<h2>أنهي أداة في أنهي موقف</h2>
+<table>
+  <tr><th>عايز إيه</th><th>استخدم</th></tr>
+  <tr><td>أول نظرة على ملف PE</td><td><span class="ltr">PEStudio</span></td></tr>
+  <tr><td>أشوف أو أعدّل الـ headers والـ sections</td><td><span class="ltr">PE-bear</span></td></tr>
+  <tr><td>الملف packed؟ متكتب بإيه؟</td><td><span class="ltr">Detect It Easy</span></td></tr>
+  <tr><td>النصوص اللي جوه الملف</td><td><span class="ltr">Strings</span>، ولو متشفرة <span class="ltr">FLOSS</span></td></tr>
+  <tr><td>الملف ده يقدر يعمل إيه؟</td><td><span class="ltr">capa</span></td></tr>
+  <tr><td>أقرأ الكود وأفهم المنطق</td><td><span class="ltr">Ghidra</span> (الأساسي)، <span class="ltr">Binary Ninja</span> (رأي تاني)</td></tr>
+  <tr><td>أمشي في الكود خطوة خطوة</td><td><span class="ltr">x64dbg</span> لـ 64-bit، <span class="ltr">x32dbg</span> لـ 32-bit</td></tr>
+  <tr><td>العينة .NET</td><td><span class="ltr">dnSpyEx</span></td></tr>
+  <tr><td>بيلمس أنهي ملفات ومفاتيح Registry؟</td><td><span class="ltr">Process Monitor</span></td></tr>
+  <tr><td>العمليات والـ injection والـ modules</td><td><span class="ltr">Process Explorer</span> / <span class="ltr">System Informer</span></td></tr>
+  <tr><td>إيه اللي اتغير في الـ Registry؟</td><td><span class="ltr">Regshot</span></td></tr>
+  <tr><td>عمل persistence فين؟</td><td><span class="ltr">Autoruns</span></td></tr>
+  <tr><td>بيكلم مين على الشبكة؟</td><td><span class="ltr">FakeNet-NG</span> + <span class="ltr">Wireshark</span></td></tr>
+  <tr><td>أبص على البايتات</td><td><span class="ltr">ImHex</span> (أو <span class="ltr">HxD</span>)</td></tr>
+  <tr><td>أطلع resource أو ملف مدفون</td><td><span class="ltr">Resource Hacker</span></td></tr>
+</table>
+
+<h2>ترتيب الشغل</h2>
+<ol>
+  <li><b>Static أولي:</b> احسب الـ hash، بعدين <span class="ltr">Detect It Easy</span> ثم <span class="ltr">PEStudio</span> ثم <span class="ltr">FLOSS / Strings</span> ثم <span class="ltr">capa</span>. اكتب توقعاتك.</li>
+  <li><b>تجهيز:</b> خد Snapshot، اتأكد من عزل الشبكة، شغّل <span class="ltr">Regshot</span> (أول لقطة) و <span class="ltr">Process Monitor</span> و <span class="ltr">Process Explorer</span> و <span class="ltr">FakeNet-NG</span>.</li>
+  <li><b>Dynamic:</b> شغّل العينة، راقب، خد تاني لقطة في <span class="ltr">Regshot</span>، وافحص <span class="ltr">Autoruns</span>.</li>
+  <li><b>تعمّق:</b> <span class="ltr">Ghidra</span> للكود، و <span class="ltr">x64dbg</span> تتأكد بيه من اللي فهمته.</li>
+  <li><b>تنضيف:</b> طلّع ملاحظاتك ورجّع الـ Snapshot.</li>
+</ol>
+
+<h2>01 - <span class="ltr">Static PE</span></h2>
+<h3><span class="ltr">PEStudio</span></h3>
+<p>فحص سريع لملف PE من غير تشغيله: مؤشرات مريبة، imports، strings، resources. أول حاجة تفتحها. (النسخة المجانية للاستخدام الشخصي بس.)</p>
+<ol><li>كليك يمين ثم <span class="ltr">Open in &gt; PEStudio</span>.</li><li>ابدأ بـ <span class="ltr">indicators</span>.</li><li>بعدها <span class="ltr">libraries / imports</span> وشوف الـ APIs المريبة.</li></ol>
+<h3><span class="ltr">PE-bear</span></h3>
+<p>عرض وتعديل بنية الـ PE. استخدمه لما تحتاج تبص على الـ headers والـ sections أو تصلّح ملف بعد unpacking.</p>
+<ol><li>افتح الملف من القائمة.</li><li>قارن <span class="ltr">Raw size</span> بـ <span class="ltr">Virtual size</span> في <span class="ltr">Section Hdrs</span>.</li><li>شوف <span class="ltr">Imports</span>؛ لو قليلة جدا غالبا packed.</li></ol>
+
+<h2>02 - <span class="ltr">Identify &amp; Strings</span></h2>
+<h3><span class="ltr">Detect It Easy</span></h3>
+<p>بيعرّفك الـ compiler والـ packer والـ protector. استخدمه في الأول خالص.</p>
+<ol><li>افتح الملف من القائمة.</li><li>شوف نوع الملف (32 ولا 64-bit).</li><li>افتح <span class="ltr">Entropy</span>؛ العالية معناها ضغط أو تشفير.</li></ol>
+<p>من الترمينال: <code>diec sample.exe</code></p>
+<h3><span class="ltr">FLOSS</span></h3>
+<p>بيطلع النصوص العادية والمتشفرة و stack strings. استخدمه لما <span class="ltr">Strings</span> ميطلعش حاجة مفيدة.</p>
+<ol><li>من القائمة، أو <code>floss sample.exe</code>.</li><li>للحفظ: <code>floss sample.exe &gt; floss.txt</code></li><li>دوّر على URLs و IPs ومسارات و APIs.</li></ol>
+<h3><span class="ltr">capa</span></h3>
+<p>بيقولك الملف عنده قدرة على إيه (ملفات، شبكة، persistence) مربوطة بـ MITRE ATT&amp;CK.</p>
+<ol><li><code>capa sample.exe</code></li><li>للتفاصيل والعناوين: <code>capa -vv sample.exe</code></li><li>خد العنوان وافتحه في <span class="ltr">Ghidra</span>.</li></ol>
+<p>لو الملف packed، نتايج <span class="ltr">FLOSS</span> و <span class="ltr">capa</span> هتبقى ناقصة.</p>
+
+<h2>03 - <span class="ltr">Disassemblers</span></h2>
+<h3><span class="ltr">Ghidra</span> (الأساسي)</h3>
+<p>Disassembler و Decompiler. محتاج <span class="ltr">JDK</span> (متسطب معاه ومتظبط في أمر <code>ghidra</code>).</p>
+<div class="note"><b>مهم:</b> اختيار <span class="ltr">Ghidra</span> من كليك يمين <b>بيفتح البرنامج بس ومبيحمّلش الملف</b>، لأن سطر الأوامر بتاعه بيقبل ملف مشروع <span class="ltr">.gpr</span> مش العينة.</div>
+<ol><li><span class="ltr">File &gt; New Project</span> ثم <span class="ltr">File &gt; Import File</span> (زرار <kbd>I</kbd>).</li><li>افتح الملف ووافق على <span class="ltr">Auto Analyze</span>.</li><li>ابدأ من <span class="ltr">entry</span> أو من <span class="ltr">Defined Strings</span> وتتبع الـ XREFs. <kbd>G</kbd> تروح لعنوان، <kbd>L</kbd> تغير اسم.</li></ol>
+<h3><span class="ltr">Binary Ninja Free</span></h3>
+<p>Disassembler تاني شكله مريح. استخدمه رأي تاني جنب <span class="ltr">Ghidra</span>. للاستخدام غير التجاري بس، ومفيهوش plugins ولا API، وبيدعم x86 و x64 و ARM.</p>
+<ol><li>افتح الملف من القائمة.</li><li>بدّل بين <span class="ltr">Disassembly</span> و <span class="ltr">Pseudo C</span>.</li><li><kbd>G</kbd> تروح لعنوان.</li></ol>
+
+<h2>04 - <span class="ltr">Debuggers</span></h2>
+<h3><span class="ltr">x64dbg / x32dbg</span></h3>
+<p>Debugger للبرامج العادية (user mode). اختار حسب الملف: 64-bit مع <span class="ltr">x64dbg</span>، و 32-bit مع <span class="ltr">x32dbg</span>. <b>بعد Snapshot بس.</b></p>
+<ol><li>افتح الملف من القائمة؛ هيقف قبل ما الكود الأساسي يشتغل.</li><li><kbd>F2</kbd> breakpoint، <kbd>F9</kbd> run.</li><li><kbd>F7</kbd> ادخل جوه الـ call، <kbd>F8</kbd> عدّيها.</li></ol>
+<p>مينفعش للـ drivers (<span class="ltr">.sys</span>)؛ دي محتاجة kernel debugger.</p>
+<h3><span class="ltr">dnSpyEx</span></h3>
+<p>لعينات <span class="ltr">.NET</span>: بيرجعلك كود C# وتقدر تعمله debug.</p>
+<ol><li>افتح الملف من القائمة (ده تحميل بس، مش تشغيل).</li><li>كليك يمين على الـ assembly ثم <span class="ltr">Go to Entry Point</span>.</li><li>للـ debug: <kbd>F9</kbd> breakpoint و <kbd>F5</kbd> تشغيل. ده بيشغّل العينة. ولو العينة 32-bit افتح <span class="ltr">dnSpyEx 32-bit</span> من فولدر <span class="ltr">Tools</span>.</li></ol>
+
+<h2>05 - <span class="ltr">Processes</span></h2>
+<h3><span class="ltr">Process Monitor</span></h3>
+<p>تسجيل لحظي للملفات والـ Registry والعمليات.</p>
+<ol><li>افتحه قبل العينة ووافق على الرخصة أول مرة.</li><li><kbd>Ctrl+L</kbd> فلتر: <span class="ltr">Process Name is sample.exe</span>.</li><li><kbd>Ctrl+E</kbd> يوقف ويشغّل التسجيل، و <kbd>Ctrl+X</kbd> يمسح.</li></ol>
+<h3><span class="ltr">Process Explorer</span></h3>
+<p>شجرة العمليات والـ DLLs والـ handles.</p>
+<ol><li>شغّله Administrator.</li><li>راقب العمليات الجديدة وأبوها مين.</li><li>قارن الـ strings في <span class="ltr">Image</span> و <span class="ltr">Memory</span> (من خصائص العملية) لو شاكك في hollowing.</li></ol>
+<h3><span class="ltr">System Informer</span></h3>
+<p>زي اللي فوق وأعمق في الذاكرة.</p>
+<ol><li>شغّله Administrator.</li><li>من خصائص العملية افتح <span class="ltr">Memory</span> ودوّر على صفحات <span class="ltr">RWX</span>.</li><li>دوّر على strings في الذاكرة بعد الـ unpacking.</li></ol>
+
+<h2>06 - <span class="ltr">Registry &amp; Persistence</span></h2>
+<h3><span class="ltr">Regshot</span></h3>
+<p>لقطة قبل ولقطة بعد ويطلعلك الفرق.</p>
+<ol><li><span class="ltr">1st shot</span> قبل التشغيل.</li><li>شغّل العينة واستنى.</li><li><span class="ltr">2nd shot</span> ثم <span class="ltr">Compare</span>.</li></ol>
+<h3><span class="ltr">Autoruns</span></h3>
+<p>كل حاجة بتشتغل مع الويندوز.</p>
+<ol><li>قبل العينة: <span class="ltr">File &gt; Save</span>.</li><li>بعدها: <span class="ltr">File &gt; Compare</span>.</li><li>الجديد هو المشبوه.</li></ol>
+<p>من الترمينال: <code>autorunsc -a *</code></p>
+
+<h2>07 - <span class="ltr">Network</span></h2>
+<h3><span class="ltr">FakeNet-NG</span></h3>
+<p>بيقلد الإنترنت (DNS و HTTP وغيرهم) ويسجل العينة طلبت إيه. استخدمه في التحليل الديناميكي.</p>
+<ol><li>افتح <span class="ltr">cmd</span> كـ Administrator واكتب <code>fakenet</code>.</li><li>شغّل العينة واقرأ اللي بيظهر.</li><li><kbd>Ctrl+C</kbd> يقفله؛ بيسيبلك ملف <span class="ltr">pcap</span> تفتحه في <span class="ltr">Wireshark</span>.</li></ol>
+<h3><span class="ltr">Wireshark</span> و <span class="ltr">Npcap</span></h3>
+<p>التقاط وتحليل الترافيك. <span class="ltr">Npcap</span> هو الـ driver اللي بيخليه يلقط، ولازم تسطبه بإيدك.</p>
+<ol><li>اختار الكارت (أو <span class="ltr">loopback</span>) وابدأ.</li><li>فلاتر: <code>dns</code> <code>http.request</code> <code>tcp.flags.syn == 1</code></li><li>كليك يمين على packet ثم <span class="ltr">Follow &gt; TCP Stream</span>.</li></ol>
+<p>من الترمينال: <code>tshark -r capture.pcap</code></p>
+
+<h2>08 - <span class="ltr">Hex &amp; Resources</span></h2>
+<h3><span class="ltr">ImHex</span></h3>
+<p>Hex editor بيفهم تركيب الملف. اشتغل على <b>نسخة</b> من العينة.</p>
+<ol><li>افتح من القائمة.</li><li><span class="ltr">View &gt; Data Inspector</span>: قيمة البايتات اللي واقف عليها كرقم أو تاريخ أو نص.</li><li><span class="ltr">Pattern Editor</span> بباترن <span class="ltr">PE</span> (بينزل من الـ <span class="ltr">Content Store</span> قبل العزل): بيلون الـ headers والـ sections.</li></ol>
+<h3><span class="ltr">HxD</span> (اختياري)</h3>
+<p>أبسط وأسرع من <span class="ltr">ImHex</span>، ومش بيفهم تركيب الملف.</p>
+<ol><li>افتح من القائمة.</li><li>أول بايتين <span class="ltr">MZ</span> يعني PE.</li><li><kbd>Ctrl+F</kbd> تدور على نص أو hex، وممكن تلاقي PE تاني مدفون.</li></ol>
+<h3><span class="ltr">Resource Hacker</span></h3>
+<p>عرض واستخراج الـ resources (أيقونات، إعدادات، payload مدفون).</p>
+<ol><li>افتح من القائمة.</li><li>دوّر في <span class="ltr">RCDATA</span> على بيانات كبيرة أو غريبة.</li><li>كليك يمين ثم احفظ الـ resource كملف <span class="ltr">bin</span> وافحصه. متحفظش تعديل على العينة الأصلية.</li></ol>
+
+<h2>09 - <span class="ltr">Utilities</span></h2>
+<h3><span class="ltr">7-Zip</span></h3>
+<p>فك الضغط، خصوصا العينات المضغوطة بباسورد.</p>
+<p><code>7z x samples.7z -pinfected</code> &nbsp; (الباسورد حسب المصدر)</p>
+<h3><span class="ltr">Python 3</span></h3>
+<p>سكريبتات التحليل (فك تشفير، XOR، حساب hashes).</p>
+<p><code>python script.py</code> &nbsp; متشغلش سكريبت جاي مع العينة.</p>
+<h3><span class="ltr">Strings (Sysinternals)</span></h3>
+<p>استخراج النصوص ASCII و Unicode.</p>
+<p><code>strings -n 8 sample.exe &gt; strings.txt</code> &nbsp; (أول مرة هيطلب توافق على الرخصة.)</p>
+<h3>حاجات مساعدة</h3>
+<p><span class="ltr">JDK</span> علشان <span class="ltr">Ghidra</span>، و <span class="ltr">VCRedist</span> علشان <span class="ltr">PE-bear</span>. مبتفتحهمش بنفسك.</p>
+
+<h2>لو عايز تسطّب أو تشيل</h2>
+<ul>
+  <li>الملفات اللي بتتنزل بإيدك تتحط في <span class="ltr">Downloads</span> وبعدين تشغّل <span class="ltr">install.ps1</span> تاني.</li>
+  <li>السجل: <span class="ltr">&lt;فولدر الأدوات&gt;\dl\install.log</span></li>
+  <li>شيل القائمة والـ PATH والاختصارات: <code>setup-shell.ps1 -Undo</code> (ده مبيمسحش الأدوات).</li>
+</ul>
+
+</body>
+</html>

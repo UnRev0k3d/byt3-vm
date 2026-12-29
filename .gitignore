@@ -1,0 +1,11 @@
+*.exe
+*.msi
+*.zip
+*.7z
+*.iso
+*.pcap
+*.log
+guest/local.json
+guest/shell-state.json
+guest/setup-state.json
+report.md
