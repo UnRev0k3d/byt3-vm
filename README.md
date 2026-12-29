@@ -8,12 +8,12 @@ Reproducible Windows 10 virtual machine for malware analysis: a small set of ess
 > For virtual machines only. `prepare.ps1` turns off protection and updates, and has no undo. Take a snapshot first, and do not run any sample before the network is isolated.
 
 ## Features
-- **One command:** `setup.ps1` runs every step, continues by itself after each restart, and resumes where it stopped.
-- **Verifiable downloads:** tools come from their official sources, checked by SHA-256 or Authenticode signature where the vendor provides one. Tools that offer neither are noted in `manifest.json`.
+- **One command:** `setup.ps1` runs every step inside Windows, continues by itself after each restart, and resumes where it stopped.
+- **Checked downloads:** tools come from their official sources and are checked by SHA-256, or by a required Microsoft signature where no hash is published. FakeNet-NG, Resource Hacker and the Npcap installer publish neither.
 - **Incremental installs:** three levels. Running it again downloads only what is missing.
 - **Quiet system:** Defender and updates off; OneDrive, Copilot, Edge and bundled apps removed. Less noise in network and process logs.
-- **Changing identity:** vendor, model, serial numbers, MAC address and tool file names are random for each machine.
-- **Warns you when something comes back:** Windows can turn Defender, updates or the firewall on again later. A small watcher tells you before it deletes a sample or fills your capture. It changes nothing and uses no network.
+- **Changing identity:** vendor, model, serial numbers and MAC address are set from the host, and folder names and some program names inside Windows are random.
+- **Warns you when something comes back:** Windows can turn Defender, updates or the firewall on again later. A small watcher checks 8 minutes after sign-in and then every hour, and shows a warning. It changes no settings and uses no network.
 - **Isolation that is tested, not assumed:** one check on the host and one inside Windows. Server certificates tell the real internet from the fake one.
 - **A report for every run:** `report.md` lists what worked, what failed and what needs manual action.
 
@@ -22,25 +22,33 @@ They follow the order of the book *Practical Malware Analysis*. Each level inclu
 
 | Level | Adds |
 |---|---|
-| `basic` | PEStudio, PE-bear, Detect It Easy, FLOSS, Strings, Process Monitor, Process Explorer, Regshot, Autoruns, Wireshark, FakeNet-NG, ImHex, Resource Hacker, and the Helium browser |
+| `basic` | PEStudio, PE-bear, Detect It Easy, FLOSS, Strings, Process Monitor, Process Explorer, Regshot, Autoruns, Wireshark, FakeNet-NG, ImHex, Resource Hacker, 7-Zip, and the Helium browser |
 | `intermediate` (advanced static analysis) | Ghidra, Binary Ninja, capa, Python |
 | `advanced` (advanced dynamic analysis) | x64dbg, dnSpyEx, System Informer |
 
 ## Quick start
 First time? Follow the [full guide](GUIDE.md): both machines, isolation, snapshots and an analysis session, step by step.
 
-1. Install Windows 10 in VirtualBox and shut the VM down. On your computer (Linux): `./host/new-identity.sh VM_NAME`
-2. Start it, turn Tamper Protection off by hand, and take a snapshot.
-3. Inside Windows, in PowerShell as administrator, from the `guest` folder:
+You need a Linux computer with VirtualBox 7, and a Windows 10 (22H2, 64-bit) VM with 4 GB of memory, a 100 GB dynamic disk and one NAT card. Use a local account without spaces in its name, and do not install Guest Additions.
+
+1. Install Windows, shut the VM down, and on your computer run:
+   ```bash
+   git clone https://github.com/UnRev0k3d/byt3-vm && cd byt3-vm
+   ./host/new-identity.sh WINDOWS_VM
+   ```
+2. Start the VM, turn Tamper Protection off by hand, and take a snapshot.
+3. Inside Windows, download this project (Code, then Download ZIP), extract it, and open PowerShell as administrator in the `guest` folder:
    ```powershell
    Set-ExecutionPolicy -Scope Process Bypass -Force
    .\setup.ps1
    ```
-   Without questions: `.\setup.ps1 -Level basic -AcceptLicenses`
-4. Install Npcap by hand, isolate the network, prove the isolation, and take a clean snapshot.
+   It asks for the level, then restarts twice. Sign in after each restart if Windows asks. By default it also removes Edge, renames the computer and hides VM traces: `-KeepEdge`, `-KeepName` and `-NoHide` skip those parts.
+4. Install Npcap by hand, and do anything else `report.md` lists under "Needs attention".
+5. Isolate the network and prove it. Inside Windows: `.\network.ps1 -Lab`. On your computer: `./host/isolation.sh on WINDOWS_VM`. Then inside Windows: `.\test-isolation.ps1 -NoServer`
+6. Run `.\verify.ps1 -Cleanup`, shut the VM down, and take a clean snapshot.
 
 > [!NOTE]
-> Turning updates off also stops the Microsoft Store, because its service starts Windows Update again a few minutes after boot.
+> The Microsoft Store stops working too: its installer service has to be off, because it starts Windows Update again a few minutes after boot.
 
 ## Documentation
 - [Full guide](GUIDE.md): from nothing to the first analysis session
@@ -53,7 +61,7 @@ The in-VM tools guide (`tools-guide.html`) is currently in Arabic only.
 | File | Purpose |
 |---|---|
 | `host/new-identity.sh` | Vendor, model, serials, BIOS, disk, ACPI and MAC |
-| `host/isolation.sh` | Isolates both machines and checks it from the host |
+| `host/isolation.sh` | Isolates both machines and checks the isolation from the host |
 | `guest/setup.ps1` | All steps in one command |
 | `guest/prepare.ps1` | Updates, Defender, bundled apps, privacy, settings |
 | `guest/install.ps1`, `manifest.json` | Downloads and verifies the tools |
@@ -73,11 +81,10 @@ The in-VM tools guide (`tools-guide.html`) is currently in Arabic only.
 | Tools | More than 130 packages | About 20 essential tools |
 | Source | Chocolatey and MyGet | Official sites directly, no package manager |
 | Defender | Turned off by hand beforehand | Automatic once Tamper Protection is off |
-| Bundled apps | Configurable, no default list | Ready-made list |
 | Changing hardware identity | No | Yes |
-| Levels | No, packages are chosen by hand | Three |
+| Levels | No: a default set of packages, editable in the installer | Three |
 | Warning when protection or updates come back | Not included | Yes |
-| Network isolation test | Not included | Two scripts, host and guest |
+| Network isolation test | From the host: `vbox-adapter-check.py` checks the card types | From the host and from inside Windows |
 | Windows versions | 10 and later | 10 only |
 | Maintenance | Mandiant's team | `manifest.json` is updated by hand |
 
@@ -91,6 +98,6 @@ Each project works alone. Together they form a complete lab.
 - [byt3-control](https://github.com/UnRev0k3d/byt3-control): the Debian machine that plays the internet for this VM and records its traffic.
 - [byt3-lab](https://github.com/UnRev0k3d/byt3-lab): harmless training programs and analysis cases for beginners.
 
-This repository does not redistribute any tool. Each has its own licence. Binary Ninja Free is for non-commercial use.
+This repository does not redistribute any tool. Each has its own licence: PEStudio's basic edition is for private, non-professional use only, and Binary Ninja Free is for non-commercial use.
 
 License: MIT.
